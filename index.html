@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flashcards LRF - Professor Moreira</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Arial, sans-serif;
+    background:#f4f6fb;
+    color:#111;
+    text-align:center;
+}
+header{
+    background:#0d47a1;
+    color:white;
+    padding:22px 12px;
+}
+header h1{
+    margin:0;
+    font-size:26px;
+}
+header p{
+    margin:8px 0 0;
+    font-size:16px;
+}
+.container{
+    max-width:430px;
+    margin:auto;
+    padding:18px;
+}
+.contador{
+    font-weight:bold;
+    margin-bottom:12px;
+    color:#0d47a1;
+}
+.card-area{
+    perspective:1000px;
+}
+.card{
+    width:100%;
+    min-height:470px;
+    position:relative;
+    transform-style:preserve-3d;
+    transition:transform .6s;
+    cursor:pointer;
+}
+.card.virado{
+    transform:rotateY(180deg);
+}
+.face{
+    position:absolute;
+    width:100%;
+    min-height:470px;
+    backface-visibility:hidden;
+    border-radius:22px;
+    padding:24px;
+    box-sizing:border-box;
+    box-shadow:0 8px 20px rgba(0,0,0,.18);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+}
+.frente{
+    background:#c8f7c5;
+}
+.verso{
+    background:#e6d6ff;
+    transform:rotateY(180deg);
+}
+.face h2{
+    font-size:22px;
+    margin:0 0 16px;
+    color:#003b8f;
+}
+.face p{
+    font-size:20px;
+    line-height:1.45;
+    text-align:left;
+}
+.botoes{
+    display:flex;
+    gap:10px;
+    margin-top:20px;
+}
+button{
+    flex:1;
+    border:none;
+    border-radius:14px;
+    padding:14px 8px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+}
+.voltar{background:#fff176;}
+.seguir{background:#81c784;}
+.reiniciar{background:#ef9a9a;}
+footer{
+    margin-top:22px;
+    padding:15px;
+    background:#0d47a1;
+    color:white;
+    font-size:15px;
+    border-radius:16px 16px 0 0;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>FLASHCARDS LRF</h1>
+<p>Lei de Responsabilidade Fiscal — Dicas Matadoras</p>
+</header>
+
+<div class="container">
+
+<div class="contador" id="contador"></div>
+
+<div class="card-area">
+<div class="card" id="card" onclick="virar()">
+    <div class="face frente">
+        <h2 id="tituloFrente"></h2>
+        <p id="textoFrente"></p>
+    </div>
+    <div class="face verso">
+        <h2 id="tituloVerso"></h2>
+        <p id="textoVerso"></p>
+    </div>
+</div>
+</div>
+
+<div class="botoes">
+<button class="voltar" onclick="voltar(event)">⬅️ Voltar</button>
+<button class="seguir" onclick="seguir(event)">Seguir ➡️</button>
+<button class="reiniciar" onclick="reiniciar(event)">🔄 Reiniciar</button>
+</div>
+
+<footer>
+📲 WhatsApp do Curso Professor Moreira<br>
+<strong>61 98532-3574</strong>
+</footer>
+
+</div>
+
+<script>
+const cards = [
+{
+f:"Abrangência da LRF",
+v:"A LRF vale para União, Estados, DF e Municípios. Alcança Executivo, Legislativo, Judiciário, Tribunais de Contas, Ministério Público e Defensoria Pública."
+},
+{
+f:"Estatais na LRF",
+v:"Empresa estatal dependente entra na LRF. Empresa estatal independente, em regra, não se submete aos limites fiscais da LRF."
+},
+{
+f:"Objetivo da LRF",
+v:"A LRF busca equilíbrio das contas públicas por meio de planejamento, transparência, controle e responsabilidade na gestão fiscal."
+},
+{
+f:"Receita Corrente Líquida",
+v:"A RCL é a principal base de cálculo da LRF. Serve para limites de pessoal, dívida, garantias e operações de crédito."
+},
+{
+f:"Cálculo da RCL",
+v:"A RCL considera o mês de referência e os 11 meses anteriores. Pegadinha: não é ano civil nem apenas exercício financeiro."
+},
+{
+f:"LDO na LRF",
+v:"A LRF fortaleceu a LDO. Ela deve conter Anexo de Metas Fiscais e Anexo de Riscos Fiscais."
+},
+{
+f:"Anexo de Metas Fiscais",
+v:"Contém metas anuais de receitas, despesas, resultado nominal, resultado primário, dívida pública, patrimônio líquido e margem de expansão."
+},
+{
+f:"Anexo de Riscos Fiscais",
+v:"Avalia passivos contingentes e outros riscos capazes de afetar as contas públicas."
+},
+{
+f:"Reserva de Contingência",
+v:"A LOA conterá reserva de contingência. A forma de utilização e o montante são definidos com base na LDO."
+},
+{
+f:"Receita Pública",
+v:"É requisito essencial da responsabilidade fiscal instituir, prever e arrecadar todos os tributos da competência do ente."
+},
+{
+f:"Sanção por não instituir tributo",
+v:"O ente que não institui tributo de sua competência pode ficar impedido de receber transferências voluntárias."
+},
+{
+f:"Renúncia de Receita",
+v:"Anistia, remissão, subsídio, crédito presumido, isenção em caráter não geral e alteração de alíquota podem ser renúncia de receita."
+},
+{
+f:"Requisitos da Renúncia",
+v:"Precisa de estimativa de impacto orçamentário-financeiro e compatibilidade com a LOA ou medidas de compensação."
+},
+{
+f:"Transferências Voluntárias",
+v:"Exigem regularidade fiscal, cumprimento de limites e previsão orçamentária. Não se confundem com transferências constitucionais."
+},
+{
+f:"Exceção importante",
+v:"Sanções de suspensão de transferências voluntárias não impedem recursos destinados à saúde, educação e assistência social."
+},
+{
+f:"Despesa com Pessoal",
+v:"Inclui ativos, inativos, pensionistas, mandatos eletivos, cargos, funções, gratificações, adicionais e encargos sociais."
+},
+{
+f:"Terceirização",
+v:"Contratos de terceirização entram como despesa de pessoal quando substituem servidores ou empregados públicos."
+},
+{
+f:"Limites Globais",
+v:"União: 50% da RCL. Estados e DF: 60% da RCL. Municípios: 60% da RCL."
+},
+{
+f:"Limites da União",
+v:"Executivo: 40,9%. Judiciário: 6%. Legislativo com TCU: 2,5%. Ministério Público da União: 0,6%."
+},
+{
+f:"Limites dos Estados",
+v:"Executivo: 49%. Judiciário: 6%. Legislativo com Tribunal de Contas: 3%. Ministério Público: 2%."
+},
+{
+f:"Limites dos Municípios",
+v:"Executivo: 54%. Legislativo: 6%. Não existe Judiciário municipal nem Ministério Público municipal."
+},
+{
+f:"Limite de Alerta",
+v:"Quando a despesa com pessoal atinge 90% do limite, o Tribunal de Contas emite alerta. Ainda não há proibição automática."
+},
+{
+f:"Limite Prudencial",
+v:"Quando atinge 95% do limite, surgem vedações: criar cargo, conceder aumento, alterar carreira, admitir pessoal e contratar hora extra."
+},
+{
+f:"Exceções do Prudencial",
+v:"Admite-se reposição por aposentadoria ou falecimento nas áreas de educação, saúde e segurança."
+},
+{
+f:"Estouro do Limite",
+v:"Se ultrapassar o limite máximo, o excedente deve ser eliminado nos 2 quadrimestres seguintes, sendo pelo menos 1/3 no primeiro."
+},
+{
+f:"Ordem de Corte",
+v:"Primeiro: reduzir pelo menos 20% dos cargos em comissão e funções de confiança. Depois: exonerar não estáveis. Por último: estáveis."
+},
+{
+f:"Final de Mandato",
+v:"É nulo o ato que aumente despesa com pessoal nos 180 dias anteriores ao final do mandato."
+},
+{
+f:"DOCC",
+v:"Despesa obrigatória de caráter continuado é despesa corrente criada por lei ou ato normativo com execução superior a 2 exercícios."
+},
+{
+f:"Criação de DOCC",
+v:"Exige estimativa de impacto, demonstração de compatibilidade com metas fiscais e compensação por aumento permanente de receita ou redução permanente de despesa."
+},
+{
+f:"Geração de Despesa",
+v:"Despesa criada sem estimativa de impacto e sem declaração do ordenador é considerada irregular e lesiva ao patrimônio público."
+},
+{
+f:"Despesa Irrelevante",
+v:"As exigências dos arts. 16 e 17 podem ser dispensadas para despesas consideradas irrelevantes, conforme definido na LDO."
+},
+{
+f:"Limitação de Empenho",
+v:"Se a receita não comportar o cumprimento das metas fiscais, os Poderes devem promover limitação de empenho e movimentação financeira."
+},
+{
+f:"Contingenciamento",
+v:"Contingenciar não é cancelar a despesa. É limitar temporariamente empenho e movimentação financeira."
+},
+{
+f:"Dívida Consolidada",
+v:"Também chamada dívida fundada. Representa obrigações financeiras assumidas para amortização em prazo superior a 12 meses."
+},
+{
+f:"Dívida Mobiliária",
+v:"É a dívida representada por títulos públicos emitidos pelo ente."
+},
+{
+f:"Limites da Dívida",
+v:"O Senado Federal fixa limites globais para a dívida consolidada dos entes federativos."
+},
+{
+f:"Operação de Crédito",
+v:"Inclui empréstimos, financiamentos, emissão de títulos, arrendamento mercantil e assunção de obrigação financeira."
+},
+{
+f:"Regra de Ouro",
+v:"Operações de crédito não podem superar despesas de capital, salvo autorização legislativa por maioria absoluta mediante créditos adicionais."
+},
+{
+f:"ARO",
+v:"ARO é operação de crédito por antecipação de receita orçamentária. Serve para insuficiência momentânea de caixa."
+},
+{
+f:"Prazos da ARO",
+v:"Só pode ocorrer a partir de 10 de janeiro e deve ser liquidada até 10 de dezembro do mesmo ano."
+},
+{
+f:"ARO no último mandato",
+v:"É proibida operação de crédito por ARO no último ano de mandato do Presidente, Governador ou Prefeito."
+},
+{
+f:"Garantias",
+v:"A concessão de garantia depende de limite, autorização e contragarantia. Também se relaciona à RCL."
+},
+{
+f:"Restos a Pagar",
+v:"Restos a pagar são despesas empenhadas e não pagas até 31 de dezembro."
+},
+{
+f:"RAP Processado",
+v:"Restos a pagar processados são despesas já liquidadas, mas ainda não pagas."
+},
+{
+f:"RAP Não Processado",
+v:"Restos a pagar não processados são despesas empenhadas, mas ainda não liquidadas."
+},
+{
+f:"Artigo 42",
+v:"Nos últimos 2 quadrimestres do mandato, é vedado contrair obrigação sem disponibilidade de caixa suficiente."
+},
+{
+f:"Disponibilidade de Caixa",
+v:"Deve considerar os recursos vinculados. Dinheiro da saúde não cobre despesa geral; dinheiro da educação não cobre outra finalidade."
+},
+{
+f:"Alienação de Bens",
+v:"Receita da venda de bens públicos não pode financiar despesa corrente, salvo aplicação em regime de previdência social."
+},
+{
+f:"Transparência Fiscal",
+v:"A transparência exige ampla divulgação de planos, orçamentos, LDO, prestações de contas, RREO e RGF."
+},
+{
+f:"Participação Popular",
+v:"A LRF incentiva participação popular e audiências públicas na elaboração e discussão do PPA, LDO e LOA."
+},
+{
+f:"RREO",
+v:"Relatório Resumido da Execução Orçamentária. Publicado pelo Poder Executivo até 30 dias após o encerramento de cada bimestre."
+},
+{
+f:"RGF",
+v:"Relatório de Gestão Fiscal. Emitido por Poderes e órgãos ao final de cada quadrimestre."
+},
+{
+f:"Municípios pequenos",
+v:"Municípios com menos de 50 mil habitantes podem optar por publicar o RGF semestralmente. O RREO continua bimestral."
+},
+{
+f:"Sanção por não publicar",
+v:"Não publicar RREO ou RGF no prazo impede transferências voluntárias e contratação de operações de crédito."
+},
+{
+f:"Controle da LRF",
+v:"A fiscalização cabe ao Poder Legislativo, Tribunal de Contas, sistema de controle interno e Ministério Público."
+},
+{
+f:"Tribunal de Contas",
+v:"O TC alerta quando gastos com pessoal, dívida, garantias ou operações de crédito se aproximam dos limites."
+},
+{
+f:"Calamidade Pública",
+v:"Em calamidade reconhecida, podem ser suspensos prazos de recondução e sanções relativas a limites fiscais."
+},
+{
+f:"Baixo crescimento",
+v:"Em baixo crescimento econômico, prazos de recondução podem ser duplicados, conforme regras da LRF."
+},
+{
+f:"Conselho de Gestão Fiscal",
+v:"A LRF prevê conselho para acompanhar, avaliar e harmonizar normas de responsabilidade fiscal."
+},
+{
+f:"Mnemônico 90-95-100",
+v:"90%: alerta. 95%: prudencial. 100%: limite máximo estourado."
+},
+{
+f:"Mnemônico ARO",
+v:"10 de janeiro: pode contratar. 10 de dezembro: deve quitar. Último ano de mandato: proibida."
+},
+{
+f:"Mnemônico Art. 42",
+v:"Últimos 8 meses + obrigação sem caixa = vedação da LRF."
+},
+{
+f:"Mnemônico RCL",
+v:"RCL = mês atual + 11 meses anteriores."
+},
+{
+f:"Mnemônico LDO",
+v:"LDO na LRF = Metas Fiscais + Riscos Fiscais."
+}
+];
+
+let atual = Number(localStorage.getItem("flashLRF")) || 0;
+
+function carregar(){
+    document.getElementById("card").classList.remove("virado");
+    document.getElementById("contador").innerText = "Cartão " + (atual+1) + " de " + cards.length;
+    document.getElementById("tituloFrente").innerText = cards[atual].f;
+    document.getElementById("textoFrente").innerText = "Toque no cartão para ver a explicação.";
+    document.getElementById("tituloVerso").innerText = cards[atual].f;
+    document.getElementById("textoVerso").innerText = cards[atual].v;
+    localStorage.setItem("flashLRF", atual);
+}
+
+function virar(){
+    document.getElementById("card").classList.toggle("virado");
+}
+
+function seguir(e){
+    e.stopPropagation();
+    atual++;
+    if(atual >= cards.length) atual = 0;
+    carregar();
+}
+
+function voltar(e){
+    e.stopPropagation();
+    atual--;
+    if(atual < 0) atual = cards.length - 1;
+    carregar();
+}
+
+function reiniciar(e){
+    e.stopPropagation();
+    atual = 0;
+    carregar();
+}
+
+carregar();
+</script>
+
+</body>
+</html>
